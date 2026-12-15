@@ -68,6 +68,7 @@ body.moment .top,body.moment .panel,body.moment .draw,body.moment .status{opacit
 .zone{position:absolute;left:0;bottom:2.6vh;width:70%;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
 .zone>*{pointer-events:auto}
 .draw{position:relative;font:600 clamp(14px,1.45vw,18px)/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:#0e0a07;background:linear-gradient(180deg,var(--a2),var(--a));border:0;border-radius:2px;padding:20px 52px;cursor:pointer;box-shadow:0 0 0 3px var(--bg0),0 0 0 4px var(--a),0 12px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.65);transition:transform .15s,filter .2s,opacity .6s}
+.status{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .draw:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08)}
 .draw:active:not(:disabled){transform:translateY(1px)}
 .draw:not(:disabled){animation:glow 2.6s ease-in-out infinite}
@@ -217,11 +218,11 @@ const THEMES={
   zaffiro:{name:'Argento e zaffiro',bg0:'#050914',bg1:'#0b1a3c',spot:'#2250a8',a:'#b8c5dc',a2:'#f0f4ff',tx:'#eef2fa',mu:'#97a6c4'}
 };
 const BALLC=['#8a2430','#b8963e','#3d7a58','#8a5530','#33302d','#e5dbc9'];
-let state={drawn:[],logo:null,theme:'smeraldo',sound:true};
+let state={drawn:[],logo:null,theme:'notte',sound:true};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')state=Object.assign(state,s)}catch(e){}
 if(!Array.isArray(state.drawn))state.drawn=[];
 state.drawn=state.drawn.filter(n=>Number.isInteger(n)&&n>=1&&n<=N);
-if(!THEMES[state.theme])state.theme='smeraldo';
+if(!THEMES[state.theme])state.theme='notte';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 const mix=(h,t,k)=>{const a=hx(h),b=hx(t);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('')};
@@ -370,7 +371,7 @@ const archN=bulbPos.length;
 const bulbs=new THREE.InstancedMesh(bulbGeo,bulbMat,bulbPos.length);
 const _m=new THREE.Matrix4(),_c=new THREE.Color();
 bulbPos.forEach((p,i)=>{_m.makeTranslation(p[0],p[1],p[2]);bulbs.setMatrixAt(i,_m);bulbs.setColorAt(i,_c.set(0xffffff))});
-scene.add(bulbs);
+bulbs.visible=false;scene.add(bulbs);
 
 /* palline */
 const ballGeo=new THREE.SphereGeometry(BR,48,32);
@@ -415,7 +416,7 @@ const haloMat=new THREE.MeshBasicMaterial({map:glowTex(TH().a2),transparent:true
 const halo=new THREE.Mesh(new THREE.PlaneGeometry(6,6),haloMat);halo.visible=false;scene.add(halo);
 
 /* ================= fisica ================= */
-let P=[],spin=0,spinTarget=0,omg=.25,cageAng=0,flash=0,jetT=0,aligning=false,alignTarget=0,aligned=false,ejected=false,dim=1,mom=0,camPush=0;
+let P=[],spin=0,spinTarget=0,omg=.25,cageAng=0,flash=0,jetT=0,aligning=false,alignTarget=0,aligned=false,ejected=false,dim=1,bgk=1,mom=0,camPush=0;
 const _q=new THREE.Quaternion(),_v=new THREE.Vector3();
 function placeBody(b){
   for(let k=0;k<40;k++){
@@ -507,7 +508,7 @@ function syncMeshes(){for(const b of P)b.mesh.position.set(b.x,CY+b.y,b.z)}
 const logoImage=new Image();
 function drawPlaque(){
   const th=TH(),c=document.createElement('canvas');c.width=2048;c.height=172;const g=c.getContext('2d');
-  const gr=g.createLinearGradient(0,0,0,172);gr.addColorStop(0,'#1f5a3c');gr.addColorStop(1,'#123a27');g.fillStyle=gr;g.fillRect(0,0,2048,172);
+  const gr=g.createLinearGradient(0,0,0,172);gr.addColorStop(0,'#3b5233');gr.addColorStop(1,'#27381f');g.fillStyle=gr;g.fillRect(0,0,2048,172);
   g.strokeStyle=th.a;g.lineWidth=3;g.strokeRect(10,10,2028,152);g.strokeStyle=rgba(th.a,.45);g.lineWidth=1.2;g.strokeRect(22,22,2004,128);
   let lw=0,lh=112;
   if(logoImage.complete&&logoImage.naturalWidth){lw=logoImage.naturalWidth/logoImage.naturalHeight*lh;if(lw>1000){lw=1000;lh=lw*logoImage.naturalHeight/logoImage.naturalWidth}}
@@ -587,7 +588,7 @@ function loop(ms){
   flash*=Math.exp(-dt*1.8);
   animBulbs(t);applySolo();
   key.intensity=150*dim;scene.environmentIntensity=.4*dim;rimL.intensity=16*dim;rimR.intensity=14*dim;
-  backMat.color.setScalar(dim);plaqueMat.color.setScalar(dim);poolMat.opacity=.28*dim;glassMat.uniforms.uI.value=dim;
+  backMat.color.setScalar(dim*bgk);floorMat.color.setScalar(bgk);plaqueMat.color.setScalar(dim);poolMat.opacity=.28*dim*bgk;glassMat.uniforms.uI.value=dim;
   bloom.strength=.32+.12*mom+.25*flash;
   const sh=spin*.012;
   camera.position.set(Math.sin(t*.21)*.2+(Math.random()-.5)*sh,1.72+Math.sin(t*.16)*.05+(Math.random()-.5)*sh,camera.userData.z-camPush);
@@ -769,7 +770,7 @@ async function reveal(n,m){
     mesh.scale.setScalar(1+(sS-1)*e);
     mesh.quaternion.copy(q0).slerp(qFace,e);
     _q.setFromAxisAngle(rollAx,(1-e)*-9);mesh.quaternion.premultiply(_q);
-    dim=.42;stageLight.intensity=0;mom=0;
+    dim=.42-.24*e;bgk=1-.72*e;stageLight.intensity=0;mom=0;
     m.mat.emissiveIntensity=.5*(1-e)+.55*e;
   });
   const sc=project(S);
@@ -792,7 +793,7 @@ async function reveal(n,m){
   const qEnd=mesh.quaternion.clone();
   swoosh();
   const durC=900;
-  tween(durC,t=>{dim=.42+.58*t;camPush=.5*(1-t);stageLight.intensity=0;mom=0});
+  tween(durC,t=>{dim=.18+.82*t;bgk=.28+.72*t;camPush=.5*(1-t);stageLight.intensity=0;mom=0});
   await tween(durC,t=>{
     const e=ease(t),u=1-e;
     mesh.position.set(u*u*S.x+2*u*e*Pm.x+e*e*T.x,u*u*S.y+2*u*e*Pm.y+e*e*T.y,u*u*S.z+2*u*e*Pm.z+e*e*T.z);
@@ -802,7 +803,7 @@ async function reveal(n,m){
   mesh.visible=false;rays.visible=false;halo.visible=false;soloMesh=null;applySolo();
   document.body.classList.remove('moment');
   const lp=li.getBoundingClientRect();
-  dim=1;camPush=0;mom=0;
+  dim=1;bgk=1;camPush=0;mom=0;
   /* ripristina texture leggera */
   const lo=ballTex(n,512);m.mat.map.dispose();m.mat.map=lo;m.mat.clearcoat=1;m.mat.roughness=.2;m.mat.envMapIntensity=.5;m.mat.emissiveMap=null;m.mat.emissive.set(TH().a2);m.mat.needsUpdate=true;m.mat.emissiveIntensity=0;
 }
