@@ -77,10 +77,13 @@ body.moment .top,body.moment .panel,body.moment .draw,body.moment .status{opacit
 .status{margin:0;min-height:1.4em;color:var(--mu);letter-spacing:.1em;font-size:13px;text-align:center;text-shadow:0 1px 8px #000;transition:opacity .6s}
 
 /* tabellone */
-.panel{position:relative;width:var(--pw);padding:1.5px;background:linear-gradient(160deg,var(--a2),var(--a) 30%,color-mix(in srgb,var(--a) 28%,#000) 62%,var(--a2));clip-path:polygon(44px 0,calc(100% - 44px) 0,100% 44px,100% calc(100% - 44px),calc(100% - 44px) 100%,44px 100%,0 calc(100% - 44px),0 44px);transition:opacity .6s;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
-.panel .in{position:relative;padding:calc(var(--pw)*.05) calc(var(--pw)*.06) calc(var(--pw)*.06);background:linear-gradient(180deg,rgba(6,26,17,.8),rgba(4,16,11,.92));clip-path:polygon(43px 0,calc(100% - 43px) 0,100% 43px,100% calc(100% - 43px),calc(100% - 43px) 100%,43px 100%,0 calc(100% - 43px),0 43px)}
-.panel .in::before{content:"";position:absolute;inset:7px;pointer-events:none;border:1px solid color-mix(in srgb,var(--a) 34%,transparent);clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px)}
-.orn{display:flex;align-items:center;gap:12px;color:var(--a);font:600 calc(var(--pw)*.026)/1 var(--sans);letter-spacing:.5em;text-transform:uppercase;justify-content:center}
+.panel{position:relative;width:var(--pw);clip-path:polygon(44px 0,calc(100% - 44px) 0,100% 44px,100% calc(100% - 44px),calc(100% - 44px) 100%,44px 100%,0 calc(100% - 44px),0 44px);transition:opacity .6s;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
+.panel .in{position:relative;padding:calc(var(--pw)*.05) calc(var(--pw)*.06) calc(var(--pw)*.06);background:linear-gradient(180deg,rgba(6,26,17,.8),rgba(4,16,11,.92))}
+.frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.frame polygon{fill:none}
+.frame #framePoly{stroke:color-mix(in srgb,var(--a) 38%,transparent);stroke-width:1}
+.frame #frameOut{stroke:url(#fg);stroke-width:1.5}
+.orn{margin:0 calc(var(--pw)*.07);display:flex;align-items:center;gap:12px;color:var(--a);font:600 calc(var(--pw)*.026)/1 var(--sans);letter-spacing:.5em;text-transform:uppercase;justify-content:center}
 .orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--a))}
 .orn::after{transform:scaleX(-1)}
 .orn i{width:7px;height:7px;background:var(--a);transform:rotate(45deg);flex:none}
@@ -144,6 +147,7 @@ body.moment .top,body.moment .panel,body.moment .draw,body.moment .status{opacit
     </div>
     <aside class="panel" aria-label="Tabellone">
       <div class="in">
+        <svg class="frame" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a2)"/><stop offset=".3" style="stop-color:var(--a)"/><stop offset=".62" style="stop-color:color-mix(in srgb,var(--a) 28%,#000)"/><stop offset="1" style="stop-color:var(--a2)"/></linearGradient></defs><polygon id="frameOut"/><polygon id="framePoly"/></svg>
         <div class="orn"><i></i>Tabellone<i></i></div>
         <div class="lastbox"><small>Ultimo numero</small><b id="lastN">&nbsp;</b></div>
         <ol class="board" id="board"></ol>
@@ -700,6 +704,22 @@ function defaultLogo(){
 logoImage.onload=()=>drawPlaque();
 function applyLogo(){}
 
+/* cornici: seguono la forma ottagonale del tabellone */
+(function(){
+  const inn=document.querySelector('.panel .in'),poly=$('#framePoly'),out=$('#frameOut');
+  if(!inn||!poly||!out)return;
+  const C=44,SQ=Math.SQRT2;
+  const oct=(w,h,d,sw)=>{ /* ottagono con linea centrata a distanza d dal bordo; diagonale parallela allo smusso C */
+    const c=C+d*SQ-2*d,x0=d,y0=d,x1=w-d,y1=h-d;
+    return [[x0+c,y0],[x1-c,y0],[x1,y0+c],[x1,y1-c],[x1-c,y1],[x0+c,y1],[x0,y1-c],[x0,y0+c]].map(q=>q[0].toFixed(2)+','+q[1].toFixed(2)).join(' ');
+  };
+  const upd=()=>{
+    const w=inn.clientWidth,h=inn.clientHeight;if(!w||!h)return;
+    out.setAttribute('points',oct(w,h,.75));
+    poly.setAttribute('points',oct(w,h,8.5));
+  };
+  upd();if(window.ResizeObserver)new ResizeObserver(upd).observe(inn);else addEventListener('resize',upd);
+})();
 const drawer=$('#drawer'),scrim=$('#scrim');
 function openDrawer(){drawer.classList.add('on');scrim.classList.add('on');drawer.setAttribute('aria-hidden','false');setTimeout(()=>$('#closeBtn').focus(),50)}
 function closeDrawer(){drawer.classList.remove('on');scrim.classList.remove('on');drawer.setAttribute('aria-hidden','true');$('#rsAsk').hidden=true;$('#rsRow').hidden=false}
