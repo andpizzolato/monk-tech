@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Pagina per l'estrazione di numeri da 1 a 30 per una lotteria aziendale, in 3D. Un cestello da tombola in vetro e oro con le palline numerate gira, ne esce una che arriva al centro dello schermo su sfondo scuro, poi si accende sul tabellone. Stile art déco nero e oro, con logo, titolo e tema personalizzabili dalle impostazioni.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..800;1,6..96,500..800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..800;1,6..96,500..800&family=Instrument+Sans:wght@400;500;600;700&family=Archivo+Black&display=swap" rel="stylesheet">
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -386,15 +386,15 @@ function ballTex(n,size){
   let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,mix(s.c2,'#000000',.22));gr.addColorStop(.5,s.c2);gr.addColorStop(1,mix(s.c2,'#000000',.22));
   g.fillStyle=gr;g.fillRect(0,0,W,H);
   for(const u of [.25,.75]){
-    const x=u*W,y=H/2,r=H*.2;
+    const x=u*W,y=H/2,r=H*.25;
     g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.arc(x,y,r*1.07,0,7);g.fill();
     gr=g.createRadialGradient(x-r*.2,y-r*.25,0,x,y,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.75,'#f6f1e6');gr.addColorStop(1,'#ddd5c2');
     g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();
     g.strokeStyle=s.c3;g.lineWidth=H*.011;g.stroke();
-    const t=String(n),fs=t.length>1?H*.27:H*.34;
-    g.fillStyle='#14121b';g.font=`700 ${fs}px "Bodoni Moda",Georgia,serif`;g.textAlign='center';g.textBaseline='middle';
-    g.fillText(t,x,y+H*.012);
-    if(/[69]/.test(t)){g.fillRect(x-fs*.32,y+fs*.52,fs*.64,H*.012)}
+    const t=String(n),fs=t.length>1?H*.31:H*.42;
+    g.fillStyle='#0b0a10';g.font=`400 ${fs}px "Archivo Black","Arial Black",Impact,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+    g.fillText(t,x,y+H*.018);
+    if(/[69]/.test(t)){g.fillRect(x-fs*.3,y+fs*.56,fs*.6,H*.02)}
   }
   const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=anis;return tx;
 }
@@ -844,7 +844,7 @@ async function reveal(n,m){
 
 /* ================= avvio ================= */
 (async()=>{
-  try{await Promise.race([Promise.all([document.fonts.load('700 64px "Bodoni Moda"'),document.fonts.load('italic 700 64px "Bodoni Moda"')]),sleep(2500)])}catch(e){}
+  try{await Promise.race([Promise.all([document.fonts.load('700 64px "Bodoni Moda"'),document.fonts.load('italic 700 64px "Bodoni Moda"'),document.fonts.load('400 64px "Archivo Black"')]),sleep(2500)])}catch(e){}
   layout();
   makeBallMeshes();
   applyTheme();applyText();applyLogo();syncSound();
