@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estrazione lotteria</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Pagina per l'estrazione di numeri da 1 a 30 per una lotteria aziendale, in 3D. Un cestello da tombola in vetro e oro con le palline numerate gira, ne esce una che arriva al centro dello schermo su sfondo scuro, poi si accende sul tabellone. Stile art déco nero e oro, con logo, titolo e tema personalizzabili dalle impostazioni.">
+<meta name="claude:search" content="Pagina per l'estrazione di numeri da 1 a 70 per una lotteria aziendale, in 3D. Un cestello da tombola in vetro e oro con le palline numerate gira, ne esce una che arriva al centro dello schermo su sfondo scuro, poi si accende sul tabellone. Stile art déco nero e oro, con logo, titolo e tema personalizzabili dalle impostazioni.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Archivo:wght@400;500;600&family=Archivo+Black&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
      Didone (Bodoni Moda) per numeri e titoli, sans neutra per i comandi. Il 3D riempie lo schermo,
      il tabellone è un pannello d'oro con tessere di vetro che si accendono. */
   --bg0:#05070f;--bg1:#0e1630;--spot:#22346b;--a:#d9a441;--a2:#f6dd9a;--tx:#f4ecd8;--mu:#9aa3bd;
-  --pw:max(300px,min(34vw,calc((100vh - 300px)*.72)));
+  --pw:max(300px,min(34vw,calc((100vh - 200px)*.5)));
   --serif:'New York','NewYork',ui-serif,'Playfair Display','Didot',Georgia,serif;
   --sans:'Archivo','Avenir Next','Helvetica Neue',system-ui,-apple-system,'Segoe UI',sans-serif;
   color-scheme:dark;
@@ -90,8 +90,8 @@ body.moment .top,body.moment .panel,body.moment .draw,body.moment .status{opacit
 .lastbox{display:flex;flex-direction:column;align-items:center;margin:calc(var(--pw)*.035) 0 calc(var(--pw)*.04)}
 .lastbox small{font:600 calc(var(--pw)*.024)/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--mu)}
 .lastbox b{font:italic 700 calc(var(--pw)*.2)/1.02 var(--serif);color:var(--a2);text-shadow:0 0 30px color-mix(in srgb,var(--a) 60%,transparent);font-variant-numeric:lining-nums;min-height:1.02em}
-.board{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--pw)*.018)}
-.board li{position:relative;aspect-ratio:1/1.04;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--a) 24%,transparent);border-radius:3px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.01));font:600 calc(var(--pw)*.075)/1 var(--serif);color:color-mix(in srgb,var(--a) 42%,transparent);text-shadow:0 1px 0 rgba(0,0,0,.7),0 -1px 0 rgba(255,255,255,.06);font-variant-numeric:lining-nums tabular-nums;transition:color .5s,background .5s,box-shadow .5s,border-color .5s}
+.board{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:calc(var(--pw)*.018)}
+.board li{position:relative;aspect-ratio:1/1.04;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--a) 24%,transparent);border-radius:3px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.01));font:600 calc(var(--pw)*.066)/1 var(--serif);color:color-mix(in srgb,var(--a) 42%,transparent);text-shadow:0 1px 0 rgba(0,0,0,.7),0 -1px 0 rgba(255,255,255,.06);font-variant-numeric:lining-nums tabular-nums;transition:color .5s,background .5s,box-shadow .5s,border-color .5s}
 .board li,.lastbox b,.meter b,#capBot b{font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1}
 .board li::before{content:"";position:absolute;top:6%;left:7%;width:calc(var(--pw)*.014);height:calc(var(--pw)*.014);border-radius:50%;background:var(--c2);opacity:.75}
 .board li.on{color:var(--t,#fff8e6);border-color:var(--a2);background:radial-gradient(120% 95% at 50% 18%,var(--c1) 0,var(--c2) 46%,var(--c3) 100%);box-shadow:0 0 calc(var(--pw)*.06) -2px var(--c2),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -12px 22px rgba(0,0,0,.28);text-shadow:0 0 14px rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.5)}
@@ -151,7 +151,7 @@ body.moment .top,body.moment .panel,body.moment .draw,body.moment .status{opacit
         <div class="orn"><i></i>Tabellone<i></i></div>
         <div class="lastbox"><small>Ultimo numero</small><b id="lastN">&nbsp;</b></div>
         <ol class="board" id="board"></ol>
-        <div class="meter"><b id="cnt">0</b><span>su 30 estratti</span></div>
+        <div class="meter"><b id="cnt">0</b><span>su 70 estratti</span></div>
       </div>
     </aside>
   </main>
@@ -194,7 +194,7 @@ body.moment .top,body.moment .panel,body.moment .draw,body.moment .status{opacit
   <h3>Estrazione</h3>
   <p class="note">I numeri estratti restano salvati su questo browser anche se ricarichi la pagina.</p>
   <div class="row" id="rsRow"><button class="btn warn" id="rsBtn" type="button">Azzera estrazione</button></div>
-  <div class="row" id="rsAsk" hidden><span class="note" style="flex-basis:100%;margin:0">Tutti i 30 numeri tornano nel cestello. Confermi?</span><button class="btn warn" id="rsYes" type="button">Sì, azzera</button><button class="btn" id="rsNo" type="button">Annulla</button></div>
+  <div class="row" id="rsAsk" hidden><span class="note" style="flex-basis:100%;margin:0">Tutti i 70 numeri tornano nel cestello. Confermi?</span><button class="btn warn" id="rsYes" type="button">Sì, azzera</button><button class="btn" id="rsNo" type="button">Annulla</button></div>
 </aside>
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:55"></canvas>
 
@@ -214,14 +214,14 @@ try{
 }
 
 /* ================= stato e utilità ================= */
-const N=30,KEY='lotteria-estrazione-v1';
+const N=70,KEY='lotteria-estrazione-v1';
 const THEMES={
   notte:{name:'Oro e notte',bg0:'#0e0a07',bg1:'#291d15',spot:'#291d15',a:'#ab8c52',a2:'#e8d4ae',tx:'#f7f4ee',mu:'#c2ac94'},
   rubino:{name:'Rosso gala',bg0:'#10030a',bg1:'#2b0b16',spot:'#6a1a30',a:'#d9a441',a2:'#f7dfa6',tx:'#fbeee3',mu:'#c79fa8'},
   smeraldo:{name:'Verde Eredi',bg0:'#0b2a1b',bg1:'#134d31',spot:'#134d31',a:'#ab8c52',a2:'#e8d4ae',tx:'#f7f4ee',mu:'#c2ac94'},
   zaffiro:{name:'Argento e zaffiro',bg0:'#050914',bg1:'#0b1a3c',spot:'#2250a8',a:'#b8c5dc',a2:'#f0f4ff',tx:'#eef2fa',mu:'#97a6c4'}
 };
-const BALLC=['#8a2430','#b8963e','#3d7a58','#8a5530','#33302d','#e5dbc9'];
+const BALLC=['#8a2430','#b8963e','#3d7a58','#8a5530','#33302d','#e5dbc9','#2e5a66'];
 let state={drawn:[],logo:null,theme:'notte',sound:true};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')state=Object.assign(state,s)}catch(e){}
 if(!Array.isArray(state.drawn))state.drawn=[];
@@ -231,7 +231,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 const mix=(h,t,k)=>{const a=hx(h),b=hx(t);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 const rgba=(h,al)=>{const a=hx(h);return `rgba(${a[0]},${a[1]},${a[2]},${al})`};
-const colorOf=n=>BALLC[Math.floor((n-1)/5)%BALLC.length];
+const colorOf=n=>BALLC[(n-1)%BALLC.length];
 const shades=n=>{const c=colorOf(n);return {c1:mix(c,'#ffffff',.42),c2:c,c3:mix(c,'#000000',.55)}};
 const remaining=()=>{const s=new Set(state.drawn);const r=[];for(let i=1;i<=N;i++)if(!s.has(i))r.push(i);return r};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -263,7 +263,7 @@ composer.addPass(new RenderPass(scene,camera));
 const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.35,.6,.93);
 composer.addPass(bloom);composer.addPass(new OutputPass());
 
-const CY=1.65,RW=.98,RIN=.965,RG=1.04,BR=.145;
+const CY=1.65,RW=.98,RIN=.965,RG=1.04,BR=.11;
 const anis=renderer.capabilities.getMaxAnisotropy();
 const gold=new THREE.MeshStandardMaterial({color:TH().a,metalness:1,roughness:.3,envMapIntensity:1.1});
 const goldDark=new THREE.MeshStandardMaterial({color:mix(TH().a,'#000000',.55),metalness:1,roughness:.4,envMapIntensity:1});
@@ -667,7 +667,7 @@ const board=$('#board'),btn=$('#drawBtn'),status=$('#status');
 for(let n=1;n<=N;n++){
   const li=document.createElement('li'),s=shades(n);li.dataset.n=n;li.textContent=n;
   li.style.setProperty('--c1',s.c1);li.style.setProperty('--c2',s.c2);li.style.setProperty('--c3',s.c3);
-  if(Math.floor((n-1)/5)%BALLC.length===5)li.style.setProperty('--t','#15131c');
+  if((n-1)%BALLC.length===5)li.style.setProperty('--t','#15131c');
   board.appendChild(li);
 }
 let busy=false;
