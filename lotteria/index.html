@@ -151,7 +151,7 @@ body.moment .top,body.moment .panel,body.moment .draw,body.moment .status{opacit
         <div class="orn"><i></i>Tabellone<i></i></div>
         <div class="lastbox"><small>Ultimo numero</small><b id="lastN">&nbsp;</b></div>
         <ol class="board" id="board"></ol>
-        <div class="meter"><b id="cnt">0</b><span>su 70 estratti</span></div>
+        <div class="meter"><b id="cnt">0</b><span>su <i id="cntTot" style="font-style:normal">26</i> estratti</span></div>
       </div>
     </aside>
   </main>
@@ -215,6 +215,11 @@ try{
 
 /* ================= stato e utilità ================= */
 const N=70,KEY='lotteria-estrazione-v1';
+/* NUMERI VINCENTI: sono gli unici che possono uscire. Il tabellone resta da 1 a 70.
+   ORDINE_FISSO=false: escono in ordine casuale; true: escono esattamente nell'ordine della lista. */
+const WIN=[15,28,8,24,12,39,44,9,40,51,19,33,60,32,46,68,36,29,10,45,66,55,48,7,1,65];
+const ORDINE_FISSO=false;
+const TOT=WIN.length;
 const THEMES={
   notte:{name:'Oro e notte',bg0:'#0e0a07',bg1:'#291d15',spot:'#291d15',a:'#ab8c52',a2:'#e8d4ae',tx:'#f7f4ee',mu:'#c2ac94'},
   rubino:{name:'Rosso gala',bg0:'#10030a',bg1:'#2b0b16',spot:'#6a1a30',a:'#d9a441',a2:'#f7dfa6',tx:'#fbeee3',mu:'#c79fa8'},
@@ -225,7 +230,7 @@ const BALLC=['#8a2430','#b8963e','#3d7a58','#8a5530','#33302d','#e5dbc9','#2e5a6
 let state={drawn:[],logo:null,theme:'notte',sound:true};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')state=Object.assign(state,s)}catch(e){}
 if(!Array.isArray(state.drawn))state.drawn=[];
-state.drawn=state.drawn.filter(n=>Number.isInteger(n)&&n>=1&&n<=N);
+state.drawn=state.drawn.filter((n,i,a)=>WIN.includes(n)&&a.indexOf(n)===i);
 if(!THEMES[state.theme])state.theme='notte';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
@@ -674,9 +679,9 @@ let busy=false;
 function refreshUI(){
   const set=new Set(state.drawn),lastN=state.drawn[state.drawn.length-1];
   board.querySelectorAll('li').forEach(li=>{const n=+li.dataset.n;li.classList.toggle('on',set.has(n));li.classList.toggle('last',n===lastN&&!busy)});
-  $('#cnt').textContent=state.drawn.length;
+  $('#cnt').textContent=state.drawn.length;$('#cntTot').textContent=TOT;
   $('#lastN').innerHTML=lastN?String(lastN):'&nbsp;';
-  const done=state.drawn.length>=N;
+  const done=state.drawn.length>=TOT;
   btn.disabled=busy||done;btn.onclick=draw;
   btn.textContent=done?'Estrazione completata':busy?'Estrazione in corso':'Estrai il numero';
   if(!busy)status.textContent=done?`Ultimo numero estratto: ${lastN}`:lastN?`Ultimo estratto: ${lastN}. Pronti per il numero ${state.drawn.length+1}`:"Pronti all'estrazione numero 1";
@@ -743,16 +748,16 @@ function celebrate(n,lastOne,at){
   chime();
 }
 async function draw(){
-  if(busy||state.drawn.length>=N)return;
+  if(busy||state.drawn.length>=TOT)return;
   busy=true;refreshUI();status.textContent='Il cestello sta girando…';
   document.body.classList.add('moment');
   board.querySelectorAll('li.last').forEach(li=>li.classList.remove('last'));
-  const rem=remaining();
+  const rem=WIN.filter(n=>!state.drawn.includes(n));
   audio();const rat=startRattle();
   spinTarget=1;
   await tween(700,t=>{dim=1-.58*easeOut(t);camPush=.5*easeOut(t)});
   await sleep(2000);
-  const pick=rem[randInt(rem.length)],b=P.find(x=>x.n===pick);
+  const pick=ORDINE_FISSO?rem[0]:rem[randInt(rem.length)],b=P.find(x=>x.n===pick);
   b.chosen=true;ejected=false;aligned=false;spinTarget=.2;status.textContent='Sta per uscire…';
   const k0=Math.ceil((cageAng+.9-Math.PI/8)/(Math.PI/4));
   alignTarget=k0*Math.PI/4+Math.PI/8;aligning=true;
@@ -767,7 +772,7 @@ async function draw(){
   state.drawn.push(pick);save();
   busy=false;refreshUI();
   const li=board.querySelector(`li[data-n="${pick}"]`);if(li)ringAt(li);
-  status.textContent=state.drawn.length>=N?`Estratto il numero ${pick}. Estrazione completata`:`Estratto il numero ${pick}`;
+  status.textContent=state.drawn.length>=TOT?`Estratto il numero ${pick}. Estrazione completata`:`Estratto il numero ${pick}`;
 }
 async function reveal(n,m){
   const mesh=m.mesh,ep=state.drawn.length+1;
@@ -796,7 +801,7 @@ async function reveal(n,m){
   });
   const sc=project(S);
   capT.classList.add('in');capB.classList.add('in');
-  celebrate(n,state.drawn.length+1>=N,sc);
+  celebrate(n,state.drawn.length+1>=TOT,sc);
   await tween(window.__hold||3300,t=>{
     const w=Math.sin(t*Math.PI*2)*.1;
     mesh.position.set(S.x,S.y+Math.sin(t*5)*.03,S.z);
